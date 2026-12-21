@@ -1,4 +1,9 @@
 # Orchard rounds
+ 
+**[New CPU run](demo_run.txt)** · [Silent lookup and prediction clip](https://himanshu748.github.io/tabpfn-workshop/orchard/routes.mp4)
+
+Covering all four zones costs 0.824 expected hits compared with inspecting only the highest scores. The fresh Qwen forecast preference was 0.777 versus 0.797 previously. Routing and the four picks stayed the same.
+These are synthetic cases. Model scores are rounded. A displayed 1.000 does not imply certainty.
 
 **Where should four inspectors start?** The zone rule picks L205 at 0.018 while L208 at 0.842 waits. This makes the cost of geographic coverage visible. Scores on these invented lots are illustrative.
 
@@ -46,3 +51,9 @@ The supplied CSV contains 200 synthetic labelled examples and 10 future cases wi
 Run `python check.py` from the repository root with Python 3.12 and NumPy. This checks the decision logic with bundled inputs without making model calls.
 
 The [interactive demo](https://himanshu748.github.io/tabpfn-workshop/orchard/) is hosted in the shared gallery. This repository contains the standalone project extracted from [the original folder](https://github.com/himanshu748/tabpfn-workshop/tree/main/orchard).
+
+## Choose the inference backend
+
+After installation run `python checkpoint.py` to fetch and check the official v1 weights by SHA-256. For the recorded run we used Python 3.12, CPU Torch 2.6, tabpfn 0.1.11, scikit-learn 1.6.1 and Transformers 4.53.3. Set QWEN_MODEL to a local copy of Qwen/Qwen2.5-0.5B-Instruct for offline use. The explicit historical count takes the deterministic route. The forecast uses Qwen and TabPFN.
+
+For optional hosted forecasts install `tabpfn-client==0.11.6`, set TABPFN_TOKEN privately and append `--backend v4` to the forecast command. This sends numeric features and training labels to Prior Labs and spends credits. Only the local v1 path was run here.

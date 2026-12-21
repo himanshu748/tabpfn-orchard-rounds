@@ -1,0 +1,12 @@
+How many lots spoiled in the historical data?
+Historical count | 52/200 positive rows (26.0%)
+Which new lots are likely to spoil?
+Qwen forecast preference 0.777 | target spoiled
+TabPFN v1 | 200 labelled rows, 10 open cases
+Highest risks L200 0.999, L202 0.988, L208 0.842
+Scores estimate risk from the labelled rows. They are not guarantees.
+Cover 4 zones. Expected hits given up versus risk alone: 0.824
+Inspect L200 N 0.999
+Inspect L202 S 0.988
+Inspect L203 W 0.527
+Inspect L205 E 0.018

@@ -1,6 +1,6 @@
 """Small CSV agent. A local language model routes questions. TabPFN scores new rows."""
 
-import argparse, csv
+import argparse, csv, os
 import numpy as np
 
 domain = "fruit lots spoiling before sale"
@@ -32,7 +32,7 @@ def route(question):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    name = "Qwen/Qwen2.5-0.5B-Instruct"
+    name = os.getenv("QWEN_MODEL", "Qwen/Qwen2.5-0.5B-Instruct")
     tok = AutoTokenizer.from_pretrained(name)
     llm = AutoModelForCausalLM.from_pretrained(
         name, use_safetensors=True, torch_dtype=torch.bfloat16
@@ -59,7 +59,7 @@ What was the historical failure rate? B
     return float(scores[0])
 
 
-def ask(file, question, budget):
+def ask(file, question, budget, backend="v1"):
     with open(file) as stream:
         rows = list(csv.DictReader(stream))
     if not rows or len(rows) > 1000:
@@ -122,12 +122,16 @@ def ask(file, question, budget):
             raise ValueError("Missing or infinite predictors")
         return x
 
-    from tabpfn import TabPFNClassifier
-
-    m = TabPFNClassifier(device="cpu", N_ensemble_configurations=3, seed=17)
+    if backend == "v4":
+        import tabpfn_client
+        tabpfn_client.set_access_token(os.environ["TABPFN_TOKEN"])
+        m = tabpfn_client.TabPFNClassifier(model_path="v4_default", random_state=17)
+    else:
+        from tabpfn import TabPFNClassifier
+        m = TabPFNClassifier(device="cpu", N_ensemble_configurations=3, seed=17)
     m.fit(X(known), np.array([int(r[target]) for r in known]))
     p = m.predict_proba(X(new))[:, 1]
-    print(f"TabPFN | {len(known)} labelled rows, {len(new)} open cases")
+    print(f"TabPFN {backend} | {len(known)} labelled rows, {len(new)} open cases")
     print(
         "Highest risks",
         ", ".join(f"{new[i]['id']} {p[i]:.3f}" for i in np.argsort(-p)[:3]),
@@ -141,7 +145,9 @@ if __name__ == "__main__":
     p.add_argument("csv")
     p.add_argument("question")
     p.add_argument("--budget", type=int, default=4)
+    p.add_argument("--backend", choices=["v1", "v4"], default="v1",
+                   help="v4 uploads features and labels and uses Prior Labs credits")
     opt = p.parse_args()
     if not 0 <= opt.budget <= 1000:
         p.error("invalid budget")
-    ask(opt.csv, opt.question, opt.budget)
+    ask(opt.csv, opt.question, opt.budget, opt.backend)
